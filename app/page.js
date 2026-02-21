@@ -11,6 +11,20 @@ const teams = [
     aria: "Academic Aid team",
   },
   {
+    name: "Academic Aid",
+    meta: "Guides, Anki, peer support, and academic resources.",
+    accent: "aa",
+    cta: "View team ->",
+    aria: "Academic Aid team",
+  },
+  {
+    name: "Academic Aid",
+    meta: "Guides, Anki, peer support, and academic resources.",
+    accent: "aa",
+    cta: "View team ->",
+    aria: "Academic Aid team",
+  },
+  {
     name: "Events",
     meta: "From planning to execution, we run the big moments.",
     accent: "events",
@@ -115,7 +129,14 @@ export default function HomePage() {
         <a href="#photogallery">Photo Gallery</a>
         <a href="#contact">Contact Us</a>
       </nav>
-
+      <section className="hero" id="photogallery" aria-label="Recent event highlight">
+        <div className="_edge" aria-hidden="true" />
+        <div className="_noise" aria-hidden="true" />
+        <p className="label">Our Recent Events!</p>
+        <p className="title">One Size Fails Most</p>
+        <p className="subtitle">Academic Aid</p>
+        <p className="date">29/1/2026</p>
+      </section>
       <section className="section" id="about">
         <div className="_noise" aria-hidden="true" />
         <h1>What is the MSA?</h1>
@@ -136,15 +157,6 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section className="hero" id="photogallery" aria-label="Recent event highlight">
-        <div className="_edge" aria-hidden="true" />
-        <div className="_noise" aria-hidden="true" />
-        <p className="label">Our Recent Events!</p>
-        <p className="title">One Size Fails Most</p>
-        <p className="subtitle">Academic Aid</p>
-        <p className="date">29/1/2026</p>
-      </section>
-
       <section className="section" id="teams">
         <div className="_noise" aria-hidden="true" />
         <h1>Teams</h1>
@@ -153,28 +165,30 @@ export default function HomePage() {
           members, resources, and recent work.
         </p>
 
-        <div className="teams-grid" aria-label="MSA teams">
-          {teams.map((team) => (
-            <a
-              className="team-card"
-              data-accent={team.accent}
-              href="#"
-              aria-label={team.aria}
-              key={team.name}
-            >
-              <div className="_noise" aria-hidden="true" />
-              <div className="top">
-                <div>
-                  <h2 className="name">{team.name}</h2>
-                  <p className="meta">{team.meta}</p>
+        <div className="teams-scroll" aria-label="MSA teams">
+          <div className="teams-grid">
+            {teams.map((team) => (
+              <a
+                className="team-card"
+                data-accent={team.accent}
+                href="#"
+                aria-label={team.aria}
+                key={team.name}
+              >
+                <div className="_noise" aria-hidden="true" />
+                <div className="top">
+                  <div>
+                    <h2 className="name">{team.name}</h2>
+                    <p className="meta">{team.meta}</p>
+                  </div>
+                  <div className="logo" aria-hidden="true">
+                    Logo
+                  </div>
                 </div>
-                <div className="logo" aria-hidden="true">
-                  Logo
-                </div>
-              </div>
-              <div className="cta">{team.cta}</div>
-            </a>
-          ))}
+                <div className="cta">{team.cta}</div>
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 

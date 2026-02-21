@@ -1,0 +1,75 @@
+{
+  "teams": [
+    {
+      "id": "5f31b80d-59be-4645-a5a9-7957aa1d4cd5",
+      "slug": "academic-aid",
+      "name": "Academic Aid",
+      "isActive": true
+    },
+    {
+      "id": "dddf6fa7-2dcc-407f-bbd2-205496631bf5",
+      "slug": "events",
+      "name": "Events",
+      "isActive": true
+    },
+    {
+      "id": "a6e21826-c655-4bb1-848d-de5f35342c7f",
+      "slug": "treasury",
+      "name": "Treasury",
+      "isActive": true
+    },
+    {
+      "id": "64850f0b-7bf5-4144-8027-08418ebb9550",
+      "slug": "media",
+      "name": "Media",
+      "isActive": true
+    },
+    {
+      "id": "d09bec88-974c-4307-b3df-c9f5a4a5b144",
+      "slug": "community-outreach",
+      "name": "Community Outreach",
+      "isActive": true
+    }
+  ],
+  "events": [
+    {
+      "id": "87551f4e-a82d-4aeb-ae37-2006c6b0269b",
+      "slug": "one-size-fails-most-2026-02-25",
+      "title": "One size fails Most",
+      "teamId": "5f31b80d-59be-4645-a5a9-7957aa1d4cd5",
+      "eventDate": "2026-02-25T00:00:00.000Z",
+      "academicYear": "2025-2026",
+      "coverPhotoId": "32e5b226-853a-46fc-9577-7aac8119b206",
+      "photoCount": 1,
+      "createdAt": "2026-02-21T14:26:24.448Z"
+    },
+    {
+      "id": "0ec38e6d-6c04-44d5-bb20-052a751e235f",
+      "slug": "sample-event-2026-01-29",
+      "title": "Sample Event",
+      "teamId": "dddf6fa7-2dcc-407f-bbd2-205496631bf5",
+      "eventDate": "2026-01-29T00:00:00.000Z",
+      "academicYear": "2025-2026",
+      "coverPhotoId": null,
+      "photoCount": 0,
+      "createdAt": "2026-02-21T14:26:39.859Z"
+    }
+  ],
+  "photos": [
+    {
+      "id": "32e5b226-853a-46fc-9577-7aac8119b206",
+      "eventId": "87551f4e-a82d-4aeb-ae37-2006c6b0269b",
+      "width": 6240,
+      "height": 4160,
+      "blurDataURL": "data:image/jpeg;base64,/9j/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABQDASIAAhEBAxEB/8QAGAAAAgMAAAAAAAAAAAAAAAAAAAIDBAX/xAAhEAACAQQCAgMAAAAAAAAAAAABAgMABBESBUEUIWFxwf/EABQBAQAAAAAAAAAAAAAAAAAAAAP/xAAZEQACAwEAAAAAAAAAAAAAAAAAAQIREiL/2gAMAwEAAhEDEQA/AF5eWO7vJbiFg6Se1x9Y/Kx4lSSZtR7GMg01qW8XTc6k7YHR7xU9sqGR1KDDIxI+dSaOK6Ykm8oPHB6oqle8lJbzBEUY1BopKDs//9k=",
+      "variants": {
+        "thumb320": "/__local-gallery/variants/87551f4e-a82d-4aeb-ae37-2006c6b0269b/32e5b226-853a-46fc-9577-7aac8119b206/320.webp",
+        "grid640": "/__local-gallery/variants/87551f4e-a82d-4aeb-ae37-2006c6b0269b/32e5b226-853a-46fc-9577-7aac8119b206/640.webp",
+        "lightbox1280": "/__local-gallery/variants/87551f4e-a82d-4aeb-ae37-2006c6b0269b/32e5b226-853a-46fc-9577-7aac8119b206/1280.webp",
+        "download2048": "/__local-gallery/variants/87551f4e-a82d-4aeb-ae37-2006c6b0269b/32e5b226-853a-46fc-9577-7aac8119b206/2048.jpg"
+      },
+      "originalKey": "local://__local-gallery/originals/87551f4e-a82d-4aeb-ae37-2006c6b0269b/32e5b226-853a-46fc-9577-7aac8119b206.jpg",
+      "createdAt": "2026-02-21T14:46:16.919Z"
+    }
+  ]
+}

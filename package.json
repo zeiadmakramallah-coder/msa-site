@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages:data": "node scripts/generate-static-gallery-data.mjs",
     "start": "next start",
     "lint": "next lint",
     "prisma:generate": "prisma generate",

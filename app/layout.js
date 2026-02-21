@@ -1,11 +1,5 @@
-import { Lato } from "next/font/google";
 import SiteNavbar from "../components/site-navbar";
 import "./globals.css";
-
-const lato = Lato({
-  subsets: ["latin"],
-  weight: ["100", "300", "400", "700", "900"],
-});
 
 export const metadata = {
   title: "MSA",
@@ -15,7 +9,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={lato.className}>
+      <body className="font-lato-fallback">
         <SiteNavbar />
         {children}
       </body>

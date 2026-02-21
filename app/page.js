@@ -1,9 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect } from "react";
+import { setupDelegatedLiquidInteraction, shouldEnableRichEffects } from "../lib/ui-effects";
 
 const teams = [
   {
+    id: "aa-1",
     name: "Academic Aid",
     meta: "Guides, Anki, peer support, and academic resources.",
     accent: "aa",
@@ -11,6 +14,7 @@ const teams = [
     aria: "Academic Aid team",
   },
   {
+    id: "aa-2",
     name: "Academic Aid",
     meta: "Guides, Anki, peer support, and academic resources.",
     accent: "aa",
@@ -18,6 +22,7 @@ const teams = [
     aria: "Academic Aid team",
   },
   {
+    id: "aa-3",
     name: "Academic Aid",
     meta: "Guides, Anki, peer support, and academic resources.",
     accent: "aa",
@@ -25,6 +30,7 @@ const teams = [
     aria: "Academic Aid team",
   },
   {
+    id: "events-1",
     name: "Events",
     meta: "From planning to execution, we run the big moments.",
     accent: "events",
@@ -32,6 +38,7 @@ const teams = [
     aria: "Events team",
   },
   {
+    id: "treasury-1",
     name: "Treasury",
     meta: "Budgeting, sponsorships, and keeping things sustainable.",
     accent: "treasury",
@@ -45,48 +52,23 @@ export default function HomePage() {
     const hero = document.getElementById("photogallery");
     if (!hero) return undefined;
 
-    const prefersReduced =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return undefined;
-
     const cleanups = [];
+    cleanups.push(
+      setupDelegatedLiquidInteraction(["#photogallery", ".nav a", ".team-card"]),
+    );
 
-    function setLightVars(el, ev) {
-      const r = el.getBoundingClientRect();
-      const x = ((ev.clientX - r.left) / Math.max(1, r.width)) * 100;
-      const y = ((ev.clientY - r.top) / Math.max(1, r.height)) * 100;
-      el.style.setProperty("--lx", `${x.toFixed(2)}%`);
-      el.style.setProperty("--ly", `${y.toFixed(2)}%`);
-    }
-
-    function enableLiquidInteraction(el) {
-      if (!el) return;
-
-      const onPointerMove = (ev) => setLightVars(el, ev);
-      const onPointerDown = () => {
-        el.classList.remove("glass-wobble");
-        void el.offsetWidth;
-        el.classList.add("glass-wobble");
-      };
-      const onAnimationEnd = (ev) => {
-        if (ev.animationName === "wobbleGlass") {
-          el.classList.remove("glass-wobble");
-        }
-      };
-
-      el.addEventListener("pointermove", onPointerMove, { passive: true });
-      el.addEventListener("pointerdown", onPointerDown);
-      el.addEventListener("animationend", onAnimationEnd);
-
-      cleanups.push(() => {
-        el.removeEventListener("pointermove", onPointerMove);
-        el.removeEventListener("pointerdown", onPointerDown);
-        el.removeEventListener("animationend", onAnimationEnd);
-      });
+    const canUseParallax =
+      shouldEnableRichEffects() &&
+      window.matchMedia &&
+      window.matchMedia("(min-width: 900px)").matches;
+    if (!canUseParallax) {
+      hero.style.setProperty("--parallax", "0px");
+      return () => cleanups.forEach((fn) => fn());
     }
 
     let ticking = false;
+    let heroVisible = true;
+    let rafId = 0;
 
     function update() {
       ticking = false;
@@ -101,9 +83,9 @@ export default function HomePage() {
     }
 
     function onScroll() {
-      if (ticking) return;
+      if (!heroVisible || ticking) return;
       ticking = true;
-      window.requestAnimationFrame(update);
+      rafId = window.requestAnimationFrame(update);
     }
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -111,13 +93,22 @@ export default function HomePage() {
     cleanups.push(() => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
     });
 
-    update();
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          heroVisible = Boolean(entries[0]?.isIntersecting);
+          if (heroVisible) onScroll();
+        },
+        { rootMargin: "200px 0px" },
+      );
+      observer.observe(hero);
+      cleanups.push(() => observer.disconnect());
+    }
 
-    document.querySelectorAll(".nav a").forEach(enableLiquidInteraction);
-    document.querySelectorAll(".team-card").forEach(enableLiquidInteraction);
-    enableLiquidInteraction(hero);
+    onScroll();
 
     return () => cleanups.forEach((fn) => fn());
   }, []);
@@ -125,6 +116,17 @@ export default function HomePage() {
   return (
     <div className="page">
       <section className="hero" id="photogallery" aria-label="Recent event highlight">
+        <div className="hero-media" aria-hidden="true">
+          <Image
+            src="/DSC09697.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            priority
+            quality={68}
+            style={{ objectFit: "cover", objectPosition: "center" }}
+          />
+        </div>
         <div className="_edge" aria-hidden="true" />
         <div className="_noise" aria-hidden="true" />
         <p className="label">Our Event Archive</p>
@@ -168,7 +170,7 @@ export default function HomePage() {
                 data-accent={team.accent}
                 href="#"
                 aria-label={team.aria}
-                key={team.name}
+                key={team.id}
               >
                 <div className="_noise" aria-hidden="true" />
                 <div className="top">

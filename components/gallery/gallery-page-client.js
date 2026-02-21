@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { setupDelegatedLiquidInteraction } from "../../lib/ui-effects";
+import { getGalleryEvents, getGalleryFilters } from "../../lib/gallery-client-data";
 
 function formatDate(value) {
   const date = new Date(`${value}T00:00:00`);
@@ -19,19 +21,6 @@ function eventCardImage(event) {
   );
 }
 
-function buildQuery(filters, cursor = null) {
-  const params = new URLSearchParams();
-  params.set("limit", "18");
-  if (filters.q) params.set("q", filters.q);
-  if (filters.team) params.set("team", filters.team);
-  if (filters.academicYear) params.set("academicYear", filters.academicYear);
-  if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
-  if (filters.dateTo) params.set("dateTo", filters.dateTo);
-  if (filters.sort) params.set("sort", filters.sort);
-  if (cursor) params.set("cursor", cursor);
-  return params.toString();
-}
-
 export default function GalleryPageClient() {
   const [filters, setFilters] = useState({
     q: "",
@@ -41,6 +30,7 @@ export default function GalleryPageClient() {
     dateTo: "",
     sort: "date_desc",
   });
+  const [debouncedFilters, setDebouncedFilters] = useState(filters);
   const [filterOptions, setFilterOptions] = useState({
     teams: [],
     academicYears: [],
@@ -59,7 +49,7 @@ export default function GalleryPageClient() {
   const sentinelRef = useRef(null);
   const requestIdRef = useRef(0);
 
-  const filtersKey = useMemo(() => JSON.stringify(filters), [filters]);
+  const filtersKey = useMemo(() => JSON.stringify(debouncedFilters), [debouncedFilters]);
 
   const fetchEvents = useCallback(async ({ cursor = null, reset = false } = {}) => {
     const currentRequest = ++requestIdRef.current;
@@ -71,12 +61,11 @@ export default function GalleryPageClient() {
     setError("");
 
     try {
-      const query = buildQuery(filters, cursor);
-      const response = await fetch(`/api/gallery/events?${query}`, { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to load events");
-      }
+      const data = await getGalleryEvents({
+        filters: debouncedFilters,
+        cursor,
+        limit: 18,
+      });
       if (currentRequest !== requestIdRef.current) {
         return;
       }
@@ -94,15 +83,14 @@ export default function GalleryPageClient() {
         setIsLoadingMore(false);
       }
     }
-  }, [filters]);
+  }, [debouncedFilters]);
 
   useEffect(() => {
     let active = true;
     async function loadFilterOptions() {
       try {
-        const response = await fetch("/api/gallery/filters", { cache: "no-store" });
-        const data = await response.json();
-        if (active && response.ok) {
+        const data = await getGalleryFilters();
+        if (active) {
           setFilterOptions(data);
         }
       } catch (_err) {
@@ -114,6 +102,13 @@ export default function GalleryPageClient() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setDebouncedFilters(filters);
+    }, 220);
+    return () => window.clearTimeout(timeoutId);
+  }, [filters]);
 
   useEffect(() => {
     fetchEvents({ reset: true });
@@ -136,6 +131,15 @@ export default function GalleryPageClient() {
     observer.observe(node);
     return () => observer.disconnect();
   }, [nextCursor, isLoadingMore, isLoadingInitial, fetchEvents]);
+
+  useEffect(() => {
+    return setupDelegatedLiquidInteraction([
+      ".nav a",
+      ".gallery-reset",
+      ".event-card",
+      ".gallery-filter-bar",
+    ]);
+  }, []);
 
   return (
     <main className="gallery-shell">
@@ -253,14 +257,26 @@ export default function GalleryPageClient() {
           return (
             <Link key={event.id} href={`/gallery/${event.slug}`} className="event-card">
               <div className="event-cover">
-                {cover ? <img src={cover} alt={event.title} loading="lazy" /> : <div />}
+                <div className="_edge" aria-hidden="true" />
+                <div className="_noise" aria-hidden="true" />
+                {cover ? (
+                  <img
+                    src={cover}
+                    alt={event.title}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    width="640"
+                    height="360"
+                  />
+                ) : (
+                  <div className="event-cover-fallback" />
+                )}
               </div>
               <div className="event-meta">
                 <h2>{event.title}</h2>
                 <p>{event.team.name}</p>
                 <p>{formatDate(event.eventDate)}</p>
-                <p>{event.academicYear}</p>
-                <p>{event.photoCount} photos</p>
               </div>
             </Link>
           );

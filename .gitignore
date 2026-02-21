@@ -6,9 +6,11 @@ yarn-error.log*
 pnpm-debug.log*
 dist
 coverage
+out
 
 # Local env files
 .env
 .env.local
 .env.*.local
 .data
+public/gallery-data.json

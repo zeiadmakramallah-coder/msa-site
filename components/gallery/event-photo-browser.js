@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getEventPhotos, getOriginalPhotoLink } from "../../lib/gallery-client-data";
 
 function chunkPhotos(photos, columns) {
   const rows = [];
@@ -67,17 +68,11 @@ export default function EventPhotoBrowser({ slug }) {
       }
 
       try {
-        const params = new URLSearchParams();
-        params.set("limit", "120");
-        if (cursor) params.set("cursor", cursor);
-        const response = await fetch(
-          `/api/gallery/events/${encodeURIComponent(slug)}/photos?${params.toString()}`,
-          { cache: "no-store" },
-        );
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || "Failed to fetch event photos");
-        }
+        const data = await getEventPhotos({
+          slug,
+          cursor,
+          limit: 120,
+        });
         if (requestId !== requestIdRef.current) return;
 
         setEventMeta(data.event);
@@ -148,11 +143,7 @@ export default function EventPhotoBrowser({ slug }) {
   async function downloadOriginal(photoId) {
     setDownloadState({ loading: true, error: "" });
     try {
-      const response = await fetch(`/api/gallery/photos/${photoId}/original-link`);
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Download link request failed");
-      }
+      const data = await getOriginalPhotoLink(photoId);
       window.open(data.url, "_blank", "noopener,noreferrer");
     } catch (err) {
       setDownloadState({ loading: false, error: err.message || "Failed to download original" });
@@ -215,6 +206,10 @@ export default function EventPhotoBrowser({ slug }) {
                           src={src}
                           alt={`Photo ${index + 1}`}
                           loading="lazy"
+                          decoding="async"
+                          fetchPriority="low"
+                          width={photo.width}
+                          height={photo.height}
                           style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
                         />
                       ) : (
@@ -241,7 +236,11 @@ export default function EventPhotoBrowser({ slug }) {
             >
               Close
             </button>
-            <img src={lightboxUrl(activePhoto)} alt={`Photo ${activeIndex + 1}`} />
+            <img
+              src={lightboxUrl(activePhoto)}
+              alt={`Photo ${activeIndex + 1}`}
+              decoding="async"
+            />
             <div className="lightbox-actions">
               <button
                 type="button"

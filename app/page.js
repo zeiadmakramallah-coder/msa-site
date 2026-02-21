@@ -124,18 +124,13 @@ export default function HomePage() {
 
   return (
     <div className="page">
-      <nav className="nav" aria-label="Primary">
-        <a href="#teams">Teams</a>
-        <a href="#photogallery">Photo Gallery</a>
-        <a href="#contact">Contact Us</a>
-      </nav>
       <section className="hero" id="photogallery" aria-label="Recent event highlight">
         <div className="_edge" aria-hidden="true" />
         <div className="_noise" aria-hidden="true" />
-        <p className="label">Our Recent Events!</p>
+        <p className="label">Our Event Archive</p>
         <p className="title">One Size Fails Most</p>
         <p className="subtitle">Academic Aid</p>
-        <p className="date">29/1/2026</p>
+        <p className="date">29/1/2026 • Explore full archive in Gallery</p>
       </section>
       <section className="section" id="about">
         <div className="_noise" aria-hidden="true" />

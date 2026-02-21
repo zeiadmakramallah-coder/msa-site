@@ -6,3 +6,9 @@ yarn-error.log*
 pnpm-debug.log*
 dist
 coverage
+
+# Local env files
+.env
+.env.local
+.env.*.local
+.data

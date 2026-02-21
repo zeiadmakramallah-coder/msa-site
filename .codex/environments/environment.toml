@@ -17,3 +17,8 @@ command = '''
 npm run build
 npm start
 '''
+
+[[actions]]
+name = "Run"
+icon = "run"
+command = "npm run dev"
